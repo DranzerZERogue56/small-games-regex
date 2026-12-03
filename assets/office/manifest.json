@@ -1,0 +1,302 @@
+{
+  "canvas": [
+    360,
+    400
+  ],
+  "scale": "native pixels at 360 x 400; scale up by whole numbers only (3x on a 1080-wide phone)",
+  "files": {
+    "room_wall_floor": {
+      "file": "room_wall_floor.png",
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 400
+    },
+    "window_view": {
+      "file": "window_view.png",
+      "x": 50,
+      "y": 34,
+      "w": 102,
+      "h": 132
+    },
+    "curtains_open": {
+      "file": "curtains_open.png",
+      "x": 41,
+      "y": 28,
+      "w": 121,
+      "h": 136
+    },
+    "curtains_closed": {
+      "file": "curtains_closed.png",
+      "x": 41,
+      "y": 28,
+      "w": 121,
+      "h": 136
+    },
+    "lamp_off": {
+      "file": "lamp_off.png",
+      "x": 8,
+      "y": 133,
+      "w": 51,
+      "h": 139
+    },
+    "lamp_on": {
+      "file": "lamp_on.png",
+      "x": 8,
+      "y": 133,
+      "w": 51,
+      "h": 139
+    },
+    "hutch": {
+      "file": "hutch.png",
+      "x": 154,
+      "y": 64,
+      "w": 86,
+      "h": 211
+    },
+    "filing_cabinet": {
+      "file": "filing_cabinet.png",
+      "x": 242,
+      "y": 160,
+      "w": 57,
+      "h": 115
+    },
+    "desk": {
+      "file": "desk.png",
+      "x": 24,
+      "y": 274,
+      "w": 315,
+      "h": 126
+    },
+    "shadow_monitor": {
+      "file": "shadow_monitor.png",
+      "x": 70,
+      "y": 274,
+      "w": 97,
+      "h": 8
+    },
+    "shadow_tower": {
+      "file": "shadow_tower.png",
+      "x": 169,
+      "y": 277,
+      "w": 46,
+      "h": 7
+    },
+    "shadow_keyboard": {
+      "file": "shadow_keyboard.png",
+      "x": 78,
+      "y": 297,
+      "w": 84,
+      "h": 6
+    },
+    "shadow_mouse": {
+      "file": "shadow_mouse.png",
+      "x": 164,
+      "y": 298,
+      "w": 19,
+      "h": 6
+    },
+    "shadow_duck": {
+      "file": "shadow_duck.png",
+      "x": 276,
+      "y": 273,
+      "w": 30,
+      "h": 7
+    },
+    "computer_tower": {
+      "file": "computer_tower.png",
+      "x": 170,
+      "y": 213,
+      "w": 41,
+      "h": 70
+    },
+    "computer_crt_on": {
+      "file": "computer_crt_on.png",
+      "x": 72,
+      "y": 194,
+      "w": 91,
+      "h": 89
+    },
+    "computer_crt_off": {
+      "file": "computer_crt_off.png",
+      "x": 72,
+      "y": 194,
+      "w": 91,
+      "h": 89
+    },
+    "keyboard": {
+      "file": "keyboard.png",
+      "x": 80,
+      "y": 285,
+      "w": 80,
+      "h": 18
+    },
+    "mouse": {
+      "file": "mouse.png",
+      "x": 160,
+      "y": 277,
+      "w": 24,
+      "h": 29
+    },
+    "duck": {
+      "file": "duck.png",
+      "x": 274,
+      "y": 248,
+      "w": 44,
+      "h": 32
+    },
+    "lamp_off_outline": {
+      "file": "lamp_off_outline.png",
+      "x": 7,
+      "y": 132,
+      "w": 53,
+      "h": 141
+    },
+    "lamp_on_outline": {
+      "file": "lamp_on_outline.png",
+      "x": 7,
+      "y": 132,
+      "w": 53,
+      "h": 141
+    },
+    "curtains_open_outline": {
+      "file": "curtains_open_outline.png",
+      "x": 40,
+      "y": 27,
+      "w": 123,
+      "h": 138
+    },
+    "curtains_closed_outline": {
+      "file": "curtains_closed_outline.png",
+      "x": 40,
+      "y": 27,
+      "w": 123,
+      "h": 138
+    },
+    "computer_crt_on_outline": {
+      "file": "computer_crt_on_outline.png",
+      "x": 71,
+      "y": 193,
+      "w": 93,
+      "h": 91
+    },
+    "computer_crt_off_outline": {
+      "file": "computer_crt_off_outline.png",
+      "x": 71,
+      "y": 193,
+      "w": 93,
+      "h": 91
+    },
+    "duck_outline": {
+      "file": "duck_outline.png",
+      "x": 273,
+      "y": 247,
+      "w": 46,
+      "h": 34
+    }
+  },
+  "order": [
+    "room_wall_floor",
+    "window_view",
+    {
+      "group": "curtains",
+      "state_key": "curtains",
+      "states": {
+        "open": "curtains_open",
+        "closed": "curtains_closed"
+      }
+    },
+    {
+      "group": "lamp",
+      "state_key": "lamp",
+      "states": {
+        "off": "lamp_off",
+        "on": "lamp_on"
+      }
+    },
+    "hutch",
+    "filing_cabinet",
+    "desk",
+    "shadow_monitor",
+    "shadow_tower",
+    "shadow_keyboard",
+    "shadow_mouse",
+    "shadow_duck",
+    "computer_tower",
+    {
+      "group": "computer",
+      "state_key": "computer",
+      "states": {
+        "on": "computer_crt_on",
+        "off": "computer_crt_off"
+      }
+    },
+    "keyboard",
+    "mouse",
+    "duck"
+  ],
+  "defaults": {
+    "curtains": "open",
+    "lamp": "on",
+    "computer": "on"
+  },
+  "interactions": [
+    {
+      "id": "lamp",
+      "sprite_group": "lamp",
+      "type": "toggle",
+      "toggles": "lamp",
+      "values": [
+        "on",
+        "off"
+      ],
+      "effects": [
+        "lamp glow light on/off",
+        "shade changes between lit and unlit"
+      ],
+      "persist": "profile.office.lamp"
+    },
+    {
+      "id": "window",
+      "sprite_group": "curtains",
+      "type": "toggle",
+      "toggles": "curtains",
+      "values": [
+        "open",
+        "closed"
+      ],
+      "effects": [
+        "window light beam and dust motes on/off",
+        "room dims when closed"
+      ],
+      "persist": "profile.office.curtains"
+    },
+    {
+      "id": "computer",
+      "sprite_group": "computer",
+      "type": "action",
+      "action": "open_tasks",
+      "effects": [
+        "opens the task list: the day's batches and lessons"
+      ]
+    },
+    {
+      "id": "duck",
+      "sprite": "duck",
+      "type": "action",
+      "action": "open_notes",
+      "effects": [
+        "opens notes and ideas"
+      ],
+      "sound": "squeak (to be added)"
+    }
+  ],
+  "not_interactive_yet": [
+    "hutch",
+    "filing_cabinet",
+    "keyboard",
+    "mouse",
+    "computer_tower",
+    "desk"
+  ]
+}
