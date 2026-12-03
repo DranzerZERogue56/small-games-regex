@@ -4,3 +4,6 @@
 *.jks
 .env
 .work/
+
+.github/scripts/node_modules/
+review-comment.md
