@@ -1,0 +1,6 @@
+.godot/
+*.translation
+*.keystore
+*.jks
+.env
+.work/

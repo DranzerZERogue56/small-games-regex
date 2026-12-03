@@ -1,0 +1,7 @@
+; Minimal placeholder so CI can detect and import a Godot project. Replace when the game is scaffolded.
+config_version=5
+
+[application]
+
+config/name="Small Games Regex"
+config/features=PackedStringArray("4.4")
