@@ -193,6 +193,13 @@
       "y": 247,
       "w": 46,
       "h": 34
+    },
+    "filing_cabinet_outline": {
+      "file": "filing_cabinet_outline.png",
+      "x": 241,
+      "y": 159,
+      "w": 59,
+      "h": 117
     }
   },
   "order": [
@@ -289,11 +296,19 @@
         "opens notes and ideas"
       ],
       "sound": "squeak (to be added)"
+    },
+    {
+      "id": "filing_cabinet",
+      "sprite": "filing_cabinet",
+      "type": "action",
+      "action": "open_records",
+      "effects": [
+        "opens saved gameplay records: fastest, most efficient, best stars"
+      ]
     }
   ],
   "not_interactive_yet": [
     "hutch",
-    "filing_cabinet",
     "keyboard",
     "mouse",
     "computer_tower",

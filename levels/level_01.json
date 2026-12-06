@@ -1,0 +1,60 @@
+{
+  "id": 1,
+  "name": "Spot the numbers",
+  "idea": "\\d and +",
+  "status": "draft: lesson contents and dispatcher lines are placeholders for Ben to edit",
+  "keys_unlocked_by_level": ["\\", "d", "+"],
+  "dispatcher": {
+    "name": "Dispatch",
+    "intro": [
+      "Hi, agent! I'm Dispatch. A rogue AI is flooding the internet with made-up data.",
+      "You'll filter it with regex, short for regular expression. Here's your first batch."
+    ],
+    "after_digits": "Nice! Each digit lit up on its own.",
+    "ask_numbers": "But numbers are more than one digit. What if we want a whole number in one go?",
+    "level_complete": "Clean work, agent. That's the first of many batches. Check your records in the filing cabinet any time."
+  },
+  "explain": {
+    "\\": "A backslash says: the next letter is special.",
+    "d": "d here means digit: any one number, 0 to 9.",
+    "\\d": "\\d matches any one digit, 0 to 9.",
+    "+": "+ means one or more of whatever comes before it."
+  },
+  "lessons": [
+    {
+      "id": "1A",
+      "kind": "guided",
+      "title": "Order numbers in a receipt",
+      "batch": "BATCH 001",
+      "text": "ORDER 4821\n2 x TEA     6.50\nTABLE 12",
+      "par": 3,
+      "steps": [
+        { "id": "digits", "prompt": "Type \\d to mark every digit.", "reference": "\\d", "keys": ["\\", "d"] },
+        { "id": "numbers", "prompt": "Now add + to mark each whole number.", "reference": "\\d+", "keys": ["\\", "d", "+"], "unlocks": "+" }
+      ]
+    },
+    {
+      "id": "1B",
+      "kind": "no_hint",
+      "title": "Ages in a roster",
+      "batch": "BATCH 002",
+      "text": "Mia, age 12\nLeo, age 9\nAva, age 31\nSam, age 7",
+      "par": 3,
+      "steps": [
+        { "id": "ages", "prompt": "Mark every age.", "reference": "\\d+", "keys": ["\\", "d", "+"] }
+      ]
+    },
+    {
+      "id": "1C",
+      "kind": "par",
+      "title": "Scores in a match log",
+      "batch": "BATCH 003",
+      "text": "Round 1: 240 pts\nRound 2: 95 pts\nRound 3: 1180 pts",
+      "par": 3,
+      "steps": [
+        { "id": "scores", "prompt": "Mark every number. Beat par for the third star.", "reference": "\\d+", "keys": ["\\", "d", "+"] }
+      ]
+    }
+  ],
+  "stars": "1 star for finishing, 2 for finishing without a hint (guided lessons count as no hint), 3 for matching par length or better. Placeholder rule."
+}

@@ -291,6 +291,41 @@ def shadow(a, b, w, h):
     return c
 
 
+def dispatcher():
+    """Placeholder 48 x 48 portrait of the dispatcher (headset, red-brown cardigan). Design not final."""
+    img = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    def r(x, y, w, h, col):
+        d.rectangle([x, y, x + w - 1, y + h - 1], fill=hexa(col))
+
+    skin, skin_hi, skin_sh = "#e8b27a", "#f3c896", "#c98f5c"
+    hair, hair_hi = "#3b2a21", "#5a4033"
+    shirt, shirt_hi, shirt_sh = "#c0563b", "#d9735a", "#9a3f2a"
+    band, band_hi, tip = "#4a4f57", "#6b717b", "#2a2d33"
+    # shoulders and collar
+    r(6, 36, 36, 12, shirt); r(8, 34, 32, 3, shirt); r(6, 36, 2, 12, shirt_hi); r(40, 38, 2, 10, shirt_sh)
+    r(20, 34, 8, 4, "#f6e9cf"); r(22, 38, 4, 2, "#e0d2b4")
+    # neck
+    r(21, 28, 6, 7, skin_sh)
+    # head
+    r(14, 12, 20, 17, skin); r(14, 14, 2, 13, skin_hi); r(32, 14, 2, 13, skin_sh); r(16, 28, 16, 1, skin_sh)
+    r(14, 12, 2, 2, (0, 0, 0, 0)); r(32, 12, 2, 2, (0, 0, 0, 0))
+    # hair
+    r(13, 7, 22, 7, hair); r(12, 10, 3, 10, hair); r(33, 10, 2, 8, hair); r(16, 8, 10, 1, hair_hi)
+    r(14, 12, 8, 3, hair); r(26, 12, 8, 2, hair)
+    # face
+    r(19, 20, 3, 3, "#ffffff"); r(20, 20, 2, 3, "#3a2a1c"); r(26, 20, 3, 3, "#ffffff"); r(27, 20, 2, 3, "#3a2a1c")
+    r(18, 17, 5, 1, hair); r(26, 17, 5, 1, hair)
+    r(24, 23, 2, 3, skin_sh); r(21, 26, 7, 1, "#a8503a"); r(20, 25, 1, 1, "#a8503a"); r(28, 25, 1, 1, "#a8503a")
+    r(17, 24, 3, 2, "#e89a7a"); r(30, 24, 3, 2, "#e89a7a")
+    # headset
+    r(12, 6, 24, 2, band); r(12, 6, 24, 1, band_hi); r(11, 8, 3, 10, band)
+    r(10, 17, 5, 8, band); r(10, 17, 5, 1, band_hi); r(34, 17, 5, 8, band); r(34, 17, 5, 1, band_hi)
+    r(12, 25, 2, 5, band); r(12, 29, 10, 2, band); r(20, 29, 4, 3, tip)
+    return img
+
+
 # ---------------------------------------------------------------- outline for hover/tap hints
 def outline(img):
     """1 px cream outline around the opaque pixels, drawn outside them (canvas padded by 1)."""
@@ -339,8 +374,12 @@ def main():
     save("mouse", mouse())
     save("duck", duck())
 
+    chars = ROOT / "assets" / "characters"
+    chars.mkdir(parents=True, exist_ok=True)
+    dispatcher().save(chars / "dispatcher_portrait.png")
+
     # hover/tap-hint outlines for interactive sprites (padded by 1 px, so offset by -1)
-    for name in ("lamp_off", "lamp_on", "curtains_open", "curtains_closed", "computer_crt_on", "computer_crt_off", "duck"):
+    for name in ("lamp_off", "lamp_on", "curtains_open", "curtains_closed", "computer_crt_on", "computer_crt_off", "duck", "filing_cabinet"):
         im = Image.open(OUT / f"{name}.png")
         o = outline(im)
         o.save(OUT / f"{name}_outline.png")
@@ -377,8 +416,10 @@ def main():
              "effects": ["opens the task list: the day's batches and lessons"]},
             {"id": "duck", "sprite": "duck", "type": "action", "action": "open_notes",
              "effects": ["opens notes and ideas"], "sound": "squeak (to be added)"},
+            {"id": "filing_cabinet", "sprite": "filing_cabinet", "type": "action", "action": "open_records",
+             "effects": ["opens saved gameplay records: fastest, most efficient, best stars"]},
         ],
-        "not_interactive_yet": ["hutch", "filing_cabinet", "keyboard", "mouse", "computer_tower", "desk"],
+        "not_interactive_yet": ["hutch", "keyboard", "mouse", "computer_tower", "desk"],
     }
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     write_preview(manifest)
@@ -459,6 +500,7 @@ function show(h){panel.innerHTML=h;panel.style.display='block';clearTimeout(show
 function act(it){
  if(it.type=='toggle'){var a=it.values;st[it.toggles]=st[it.toggles]==a[0]?a[1]:a[0];draw();show('<b>'+it.id+'</b>: '+st[it.toggles]);}
  else if(it.action=='open_tasks'){show('<b>Tasks</b><br>Batch 001 waiting<br>Level 1 · Lesson A: highlight the digits<br><i>(this would open the lesson list)</i>');}
+ else if(it.action=='open_records'){show('<b>Records</b><br>Fastest, most efficient, best stars.<br><i>(this would open the saved gameplay records)</i>');}
  else if(it.action=='open_notes'){show('<b>Notes &amp; ideas</b><br>Your saved patterns and thoughts live here.<br><i>(this would open the notepad; squeak sound)</i>');}
 }
 document.getElementById('stage').addEventListener('click',function(e){
