@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Regex game: Level 1 prototype (throwaway spike)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Nunito:wght@500;700;800&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#1d1510;color:#3a2a1c;font-family:"Nunito",system-ui,sans-serif;overscroll-behavior:none}
+#app{width:min(100vw,430px);min-height:100dvh;margin:0 auto;position:relative}
+.hidden{display:none!important}
+.code{font-family:"Courier Prime","Courier New",monospace}
+h1,h2,h3,.head{font-family:"Fraunces",Georgia,serif}
+
+/* ---------- office ---------- */
+#office{padding:8px 0 0}
+.stage{position:relative;width:100%;aspect-ratio:360/400;overflow:hidden;border-radius:14px;border:3px solid #24170f;background:#000}
+.stage canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+#px{image-rendering:pixelated;image-rendering:crisp-edges}
+.banner{margin:10px 8px;padding:10px 12px;border-radius:10px;background:#f6e9cf;border:2px solid #cfb98d;font-size:13px;line-height:1.4}
+.officebar{display:flex;gap:8px;margin:0 8px 10px}
+.btn{background:#c0563b;color:#fff;text-align:center;padding:12px;border-radius:10px;font:800 14px "Nunito",sans-serif;box-shadow:0 3px 0 #85341f;border:0;width:100%}
+.btn.alt{background:#f6e9cf;color:#3a2a1c;box-shadow:0 3px 0 #b89c62;border:2px solid #cfb98d}
+.btn.small{padding:8px 12px;font-size:12px;width:auto}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+
+/* ---------- panels (office) ---------- */
+#panel{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:20}
+#panel .card{width:min(100vw,430px);max-height:80dvh;overflow:auto;background:#fbf6ea;border-radius:18px 18px 0 0;padding:16px;border:2px solid #cfb98d}
+#panel h2{margin:0 0 8px;font-size:18px}
+.row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #e7dcc0;font-size:13px}
+.row:last-child{border:0}
+.row .grow{flex:1}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:6px 4px;text-align:left;border-bottom:1px solid #e7dcc0}
+th{color:#8a7350;font-size:11px;text-transform:uppercase}
+.big{font:700 22px "Fraunces",serif}
+.stat{flex:1;background:#fff8e1;border:2px solid #cfb98d;border-radius:10px;padding:8px;text-align:center}
+.stat small{display:block;color:#8a7350;font-size:11px}
+textarea{width:100%;min-height:140px;border:2px solid #cfb98d;border-radius:10px;padding:10px;font:14px "Courier Prime",monospace;background:#fff}
+
+/* ---------- level ---------- */
+#level{background:#3b2a21;min-height:100dvh;padding:10px 10px 14px;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;justify-content:space-between;align-items:center;color:#f6e9cf;font-size:12px}
+.top button{background:none;border:0;color:#f6e9cf;font:700 12px "Nunito",sans-serif}
+.bar{height:6px;border-radius:3px;background:#24170f;overflow:hidden}.bar i{display:block;height:100%;background:#ffd54a;transition:width .4s}
+.bub{background:#f6e9cf;border:2px solid #cfb98d;border-radius:12px;padding:10px;display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.4}
+.bub img{image-rendering:pixelated;width:48px;height:48px;flex:0 0 auto}
+.bub.bigp img{width:96px;height:96px}
+.bub.bigp{flex-direction:column;text-align:center}
+.paper{background:#fbf6ea;border:1px solid #d9c9a5;border-radius:8px;padding:14px;font:16px/1.9 "Courier Prime",monospace;white-space:pre-wrap;position:relative;transform:rotate(-.4deg)}
+.paper .tag{position:absolute;top:-9px;right:10px;background:#c0563b;color:#fff;font:700 10px "Nunito",sans-serif;padding:2px 7px;border-radius:3px;transform:rotate(3deg)}
+.paper.dim{opacity:.4}
+mark{background:#ffd54a;color:#3a2a1c;border-radius:3px;box-shadow:0 0 0 1px #c9a22a;padding:0;margin:0 1px}
+mark.bad{background:#f4a79a;box-shadow:0 0 0 1px #c0563b}
+.patbar{background:#f6e9cf;border:2px solid #cfb98d;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;min-height:50px}
+.patbar .p{font:22px "Courier Prime",monospace;letter-spacing:1px;word-break:break-all}
+.patbar .p:after{content:"";display:inline-block;width:2px;height:1em;background:#c0563b;margin-left:2px;vertical-align:middle;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.patbar .c{font:700 12px "Nunito",sans-serif;text-align:right;color:#6a5638;white-space:nowrap}
+.patbar .c.ok{color:#34751a}
+.err{background:#fde3dd;border:2px solid #e3a396;color:#7a2a1a;border-radius:10px;padding:8px 10px;font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{flex:1 1 40%;background:#fff8e1;border:2px solid #cfb98d;border-radius:10px;padding:7px 8px;font-size:12px;line-height:1.35}
+.chip b{display:block;font:18px "Courier Prime",monospace;color:#c0563b}
+.goal{color:#f6e9cf;font-size:13px;text-align:center}
+.tray{display:flex;gap:8px;margin-top:auto}
+.key{flex:1;min-height:56px;border-radius:10px;font:24px "Courier Prime",monospace;background:#e4cf9f;border:2px solid #b89c62;box-shadow:0 4px 0 #8d7440;color:#3a2a1c;position:relative}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 #8d7440}
+.key.util{flex:0 0 60px;font:700 16px "Nunito",sans-serif;background:#d8c79b}
+.key.new{animation:slidein .6s ease-out;outline:3px dashed #c0563b}
+@keyframes slidein{from{transform:translateX(60px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.key.nudge{animation:pulse 1.2s ease-in-out infinite}
+.stars{font-size:34px;text-align:center;letter-spacing:8px;color:#e2a91f}
+.result{background:#fbf6ea;border:2px solid #cfb98d;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.result h2{margin:0}
+.unlock{background:#fff3c9;border:2px solid #e0b93d;border-radius:10px;padding:8px;color:#6b5210;font-size:13px}
+.note{font-size:11px;color:#b9a587;text-align:center}
+</style></head>
+<body>
+<div id="app">
+
+ <!-- OFFICE -->
+ <div id="office">
+  <div class="stage" id="stage">
+   <canvas id="px" width="360" height="400"></canvas>
+   <canvas id="hint" width="360" height="400" style="image-rendering:pixelated;pointer-events:none"></canvas>
+   <canvas id="fx" width="720" height="800" style="pointer-events:none"></canvas>
+  </div>
+  <div class="banner" id="banner"></div>
+  <div class="officebar"><button class="btn alt small" onclick="hints()">Show what's tappable</button></div>
+  <p class="note">Throwaway prototype to test the first 5 minutes. Not the real game. Progress saves in this browser.</p>
+ </div>
+
+ <!-- LEVEL -->
+ <div id="level" class="hidden"></div>
+
+ <div id="panel" onclick="if(event.target==this)closePanel()"><div class="card" id="panelcard"></div></div>
+</div>
+
+<script>
+var M=__MANIFEST__, D=__DATA__, L=__LEVEL__, PORT="__PORTRAIT__";
+
+/* ===================== profile (phone only; versioned; has an id) ===================== */
+var KEY='smallgames_regex_profile';
+function loadP(){try{var p=JSON.parse(localStorage.getItem(KEY));if(p&&p.version==1)return p;}catch(e){}
+ return {version:1,id:Math.random().toString(36).slice(2)+Date.now().toString(36),name:'Agent',settings:{lamp:'on',curtains:'open'},records:{},done:{},notes:''};}
+var P=loadP();function saveP(){localStorage.setItem(KEY,JSON.stringify(P));}
+
+/* ===================== office ===================== */
+var imgs={},loaded=0,total=Object.keys(D).length;
+for(var k in D){(function(k){var i=new Image();i.onload=function(){if(++loaded==total)boot();};i.src=D[k];imgs[k]=i;})(k);}
+var st={curtains:P.settings.curtains,lamp:P.settings.lamp,computer:'on'};
+var px=document.getElementById('px'),pc=px.getContext('2d');pc.imageSmoothingEnabled=false;
+var hc=document.getElementById('hint').getContext('2d');
+var g=document.getElementById('fx').getContext('2d');
+function fileFor(e){return typeof e=='string'?e:e.states[st[e.state_key]];}
+function draw(){pc.clearRect(0,0,360,400);M.order.forEach(function(e){var f=fileFor(e),m=M.files[f];pc.drawImage(imgs[f],m.x,m.y);});}
+var lit={};
+function mk(fn){var c=document.createElement('canvas');c.width=720;c.height=800;fn(c.getContext('2d'));return c;}
+function build(){
+ lit.lamp=mk(function(l){var r=l.createRadialGradient(65,336,8,65,336,440);r.addColorStop(0,'rgba(255,214,140,.55)');r.addColorStop(.5,'rgba(255,190,110,.18)');r.addColorStop(1,'rgba(40,20,0,0)');l.fillStyle=r;l.fillRect(0,0,720,800);});
+ lit.screen=mk(function(l){var m=l.createRadialGradient(235,470,6,235,470,150);m.addColorStop(0,'rgba(120,255,170,.22)');m.addColorStop(1,'rgba(120,255,170,0)');l.fillStyle=m;l.fillRect(0,0,720,800);});
+ lit.window=mk(function(l){var w=l.createLinearGradient(120,120,360,700);w.addColorStop(0,'rgba(190,225,255,.26)');w.addColorStop(1,'rgba(190,225,255,0)');l.fillStyle=w;l.beginPath();l.moveTo(116,230);l.lineTo(290,230);l.lineTo(470,700);l.lineTo(180,700);l.closePath();l.fill();});
+ lit.vig=mk(function(l){var v=l.createRadialGradient(360,400,230,360,400,560);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(20,8,0,.5)');l.fillStyle=v;l.fillRect(0,0,720,800);});
+}
+var motes=[];for(var i=0;i<16;i++)motes.push({x:130+Math.random()*180,y:240+Math.random()*320,s:.15+Math.random()*.3,r:1+Math.random()*1.4,p:Math.random()*6});
+var dim=0,officeOn=true;
+function frame(t){
+ if(officeOn){
+  g.clearRect(0,0,720,800);
+  var target=(st.curtains=='closed'?.28:0)+(st.lamp=='off'?.22:0);dim+=(target-dim)*.12;
+  if(st.lamp=='on')g.drawImage(lit.lamp,0,0);
+  if(st.computer=='on')g.drawImage(lit.screen,0,0);
+  if(st.curtains=='open'){g.drawImage(lit.window,0,0);
+   for(var i=0;i<motes.length;i++){var m=motes[i];var yy=(m.y+t*.1*m.s)%560+220;var xx=m.x+Math.sin(t/1400+m.p)*10+(yy-220)*.25;g.fillStyle='rgba(255,246,214,'+(.35+.25*Math.sin(t/700+m.p))+')';g.beginPath();g.arc(xx,yy,m.r,0,6.3);g.fill();}}
+  g.drawImage(lit.vig,0,0);
+  if(dim>.01){g.fillStyle='rgba(15,8,2,'+dim+')';g.fillRect(0,0,720,800);}
+ }
+ requestAnimationFrame(frame);
+}
+function groupEntry(n){return M.order.filter(function(e){return typeof e!='string'&&e.group==n;})[0];}
+function spriteFile(it){return it.sprite_group?fileFor(groupEntry(it.sprite_group)):it.sprite;}
+function hit(x,y){
+ var list=M.interactions.slice().reverse();
+ for(var i=0;i<list.length;i++){var it=list[i];var m=M.files[spriteFile(it)];if(x>=m.x-4&&x<m.x+m.w+4&&y>=m.y-4&&y<m.y+m.h+4)return it;}
+ if(x>=42&&x<=152&&y>=30&&y<=165)return M.interactions.filter(function(i){return i.id=='window';})[0];
+ return null;}
+document.getElementById('stage').addEventListener('click',function(e){
+ var r=px.getBoundingClientRect();var x=Math.floor((e.clientX-r.left)/r.width*360),y=Math.floor((e.clientY-r.top)/r.height*400);
+ var it=hit(x,y);if(it)act(it);});
+function hints(){hc.clearRect(0,0,360,400);M.interactions.forEach(function(it){var f=spriteFile(it)+'_outline';var m=M.files[f];if(m)hc.drawImage(imgs[f],m.x,m.y);});
+ var f=fileFor(groupEntry('curtains'))+'_outline';var m=M.files[f];hc.drawImage(imgs[f],m.x,m.y);
+ clearTimeout(hints.t);hints.t=setTimeout(function(){hc.clearRect(0,0,360,400);},1800);}
+function act(it){
+ if(it.type=='toggle'){var a=it.values;st[it.toggles]=st[it.toggles]==a[0]?a[1]:a[0];P.settings[it.toggles]=st[it.toggles];saveP();draw();}
+ else if(it.action=='open_tasks')tasksPanel();
+ else if(it.action=='open_notes')notesPanel();
+ else if(it.action=='open_records')recordsPanel();
+}
+function updateBanner(){
+ var b=document.getElementById('banner');
+ if(!P.done['1A'])b.innerHTML='<b>Welcome to your home office.</b> Tap the <b>computer</b> to start your first shift.';
+ else if(P.justFinished){b.innerHTML='<b>Level 1 done!</b> Tap the <b>filing cabinet</b> to see your saved records.';}
+ else b.innerHTML='Tap the computer for tasks, the filing cabinet for records, the duck for notes. Lamp and curtains are yours to play with.';
+}
+function boot(){build();draw();updateBanner();requestAnimationFrame(frame);}
+
+/* ===================== panels ===================== */
+function showPanel(h){document.getElementById('panelcard').innerHTML=h;document.getElementById('panel').style.display='flex';}
+function closePanel(){document.getElementById('panel').style.display='none';}
+function stars(n){return '★'.repeat(n)+'☆'.repeat(3-n);}
+function tasksPanel(){
+ var h='<h2>Tasks</h2><div style="font-size:13px;color:#6a5638;margin-bottom:6px">Level 1: '+L.name+' (<span class="code">'+L.idea+'</span>)</div>';
+ L.lessons.forEach(function(ls,i){
+  var done=!!P.done[ls.id],open=i==0||P.done[L.lessons[i-1].id];var r=P.records[ls.id];
+  h+='<div class="row"><div class="grow"><b>'+ls.id+' · '+ls.title+'</b><br><span style="color:#8a7350">'+(done?stars(r.stars):(open?'New batch waiting':'Locked'))+'</span></div>'
+   +(open?'<button class="btn small" style="width:auto" onclick="closePanel();startLesson('+i+')">'+(done?'Replay':'Start')+'</button>':'')+'</div>';});
+ h+='<div style="margin-top:10px"><button class="btn alt" onclick="closePanel()">Close</button></div>';
+ showPanel(h);}
+function recordsPanel(){
+ var ids=Object.keys(P.records),best=null,eff=null;
+ ids.forEach(function(id){var r=P.records[id];if(r.timeMs!=null&&(!best||r.timeMs<best.timeMs))best={id:id,timeMs:r.timeMs};if(!eff||r.chars<eff.chars)eff={id:id,chars:r.chars};});
+ var h='<h2>Saved records</h2>';
+ if(!ids.length)h+='<p style="font-size:13px">Nothing filed yet. Finish a batch and your records will appear here.</p>';
+ else{
+  h+='<div class="row" style="border:0;gap:8px"><div class="stat"><small>Fastest</small><span class="big">'+(best?(best.timeMs/1000).toFixed(1)+'s':'-')+'</span><small>'+(best?best.id:'')+'</small></div>'
+   +'<div class="stat"><small>Most efficient</small><span class="big code">'+(eff?eff.chars+' chars':'-')+'</span><small>'+(eff?eff.id:'')+'</small></div></div>';
+  h+='<table><tr><th>Batch</th><th>Stars</th><th>Fewest</th><th>Fastest</th></tr>';
+  L.lessons.forEach(function(ls){var r=P.records[ls.id];if(!r)return;
+   h+='<tr><td>'+ls.id+'</td><td style="color:#e2a91f">'+stars(r.stars)+'</td><td class="code">'+r.pattern+' ('+r.chars+')</td><td>'+(r.timeMs!=null?(r.timeMs/1000).toFixed(1)+'s':'guided')+'</td></tr>';});
+  h+='</table>';}
+ h+='<p style="font-size:11px;color:#8a7350">Each record stores the pattern itself, so a future leaderboard could re-run it to check it.</p>';
+ h+='<div style="display:flex;gap:8px"><button class="btn alt" onclick="closePanel()">Close</button><button class="btn alt small" style="width:auto" onclick="resetP()">Reset test profile</button></div>';
+ showPanel(h);}
+function notesPanel(){
+ showPanel('<h2>Notes &amp; ideas</h2><textarea id="nt" placeholder="Patterns you want to remember, ideas, questions...">'+(P.notes||'').replace(/</g,'&lt;')+'</textarea>'
+  +'<div style="margin-top:10px"><button class="btn" onclick="P.notes=document.getElementById(\'nt\').value;saveP();closePanel()">Save</button></div>');}
+function resetP(){if(confirm('Reset the test profile? This clears records and notes.')){localStorage.removeItem(KEY);location.reload();}}
+
+/* ===================== level engine ===================== */
+var S=null,lv=document.getElementById('level');
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function spansOf(src,text){var re=new RegExp(src,'g'),out=[],m;while((m=re.exec(text))){if(!m[0].length){re.lastIndex++;continue;}out.push([m.index,m.index+m[0].length]);if(out.length>500)break;}return out;}
+function analyse(pattern,text,reference){
+ if(!pattern)return {empty:true,F:[],T:spansOf(reference,text),N:0,extra:0,ok:false};
+ var trail=(pattern.match(/\\+$/)||[''])[0].length;
+ if(trail%2==1)return {error:'A backslash needs a letter after it. Add one to finish the code.',F:[],T:spansOf(reference,text),N:0,extra:0,ok:false};
+ if(/^[+*?]/.test(pattern))return {error:'A + needs something in front of it. Try typing \\d first.',F:[],T:spansOf(reference,text),N:0,extra:0,ok:false};
+ var F;try{F=spansOf(pattern,text);}catch(e){return {error:"That pattern isn't valid yet. Try clearing it and starting again.",F:[],T:spansOf(reference,text),N:0,extra:0,ok:false};}
+ var T=spansOf(reference,text),key=function(s){return s[0]+'-'+s[1];},tk={};T.forEach(function(s){tk[key(s)]=1;});
+ var N=F.filter(function(s){return tk[key(s)];}).length,extra=F.length-N;
+ return {F:F,T:T,N:N,extra:extra,ok:N==T.length&&extra==0,tk:tk};}
+function docHtml(text,F,tk){
+ var out='',pos=0;F.forEach(function(s){out+=esc(text.slice(pos,s[0]))+'<mark'+(tk&&!tk[s[0]+'-'+s[1]]?' class="bad"':'')+'>'+esc(text.slice(s[0],s[1]))+'</mark>';pos=s[1];});
+ return out+esc(text.slice(pos));}
+function chipsFor(p){
+ var h='',i=0;
+ while(i<p.length){var c=p[i];
+  if(c=='\\'&&p[i+1]=='d'){h+='<div class="chip"><b>\\d</b>'+L.explain['\\d']+'</div>';i+=2;}
+  else if(c=='\\'){h+='<div class="chip"><b>\\</b>'+L.explain['\\']+'</div>';i++;}
+  else if(c=='+'){h+='<div class="chip"><b>+</b>'+L.explain['+']+'</div>';i++;}
+  else{h+='<div class="chip"><b>'+esc(c)+'</b>The letter '+esc(c)+', exactly as written.</div>';i++;}}
+ return h;}
+function cur(){var ls=L.lessons[S.i];return {ls:ls,step:ls.steps[S.step]};}
+
+function startLesson(i){
+ var guided=L.lessons[i].kind=='guided';
+ S={i:i,step:0,pattern:'',hint:false,t0:null,phase:guided&&!P.done['1A']?'intro':'play',intro:0,res:null};
+ document.getElementById('office').classList.add('hidden');lv.classList.remove('hidden');officeOn=false;render();window.scrollTo(0,0);}
+function backToOffice(){lv.classList.add('hidden');document.getElementById('office').classList.remove('hidden');officeOn=true;updateBanner();window.scrollTo(0,0);}
+
+function render(){
+ var c=cur(),ls=c.ls,stp=c.step,A=analyse(S.pattern,ls.text,stp.reference);S.A=A;
+ var guided=ls.kind=='guided',h='';
+ var prog=(S.i+(S.phase=='result'||S.phase=='levelcomplete'?1:0))/L.lessons.length*100;
+ h+='<div class="top"><button onclick="backToOffice()">‹ Office</button><span>Level '+L.id+' · '+ls.id+'</span><span>'+(S.i+1)+' of '+L.lessons.length+'</span></div>';
+ h+='<div class="bar"><i style="width:'+prog+'%"></i></div>';
+
+ if(S.phase=='levelcomplete'){
+  h+='<div class="result"><div class="bub" style="text-align:left"><img src="'+PORT+'"><span>'+L.dispatcher.level_complete+'</span></div>'
+   +'<h2 class="head">Level '+L.id+' complete!</h2><div class="stars">★ ★ ★</div>'
+   +'<div class="unlock">Keys you now own: <b class="code">\\ &nbsp; d &nbsp; +</b></div>'
+   +'<button class="btn" onclick="P.justFinished=true;saveP();backToOffice()">Back to the office</button></div>';
+  lv.innerHTML=h;return;}
+
+ if(S.phase=='intro'){
+  h+='<div class="bub bigp"><img src="'+PORT+'"><span>'+L.dispatcher.intro[S.intro]+'</span></div>';
+  h+='<div class="paper dim code">'+esc(ls.text)+'</div>';
+  h+='<button class="btn pulse" style="margin-top:auto" onclick="introNext()">Tap to continue</button>';
+  lv.innerHTML=h;return;}
+
+ var say=S.phase=='explain'?(L.dispatcher.after_digits):(S.phase=='result'?'':(guided&&S.step==1?L.dispatcher.ask_numbers+'<br><b>'+stp.prompt+'</b>':'<b>'+stp.prompt+'</b>'));
+ if(S.phase!='result')h+='<div class="bub"><img src="'+PORT+'"><span>'+say+'</span></div>';
+ var soft=guided&&S.step==1&&S.pattern=='\\d'; // right after the digits lesson: single digits aren't "wrong", just not whole numbers yet
+ h+='<div class="paper code"><span class="tag">'+ls.batch+'</span>'+docHtml(ls.text,A.F,soft?null:A.tk)+'</div>';
+
+ if(S.phase=='explain'){
+  h+='<div class="chips">'+'<div class="chip"><b>\\</b>'+L.explain['\\']+'</div><div class="chip"><b>d</b>'+L.explain['d']+'</div></div>';
+  h+='<div class="patbar"><span class="p">'+esc(S.pattern)+'</span><span class="c ok">'+A.N+' of '+A.T.length+' found</span></div>';
+  h+='<button class="btn" style="margin-top:auto" onclick="explainNext()">Got it</button>';
+  lv.innerHTML=h;return;}
+
+ if(S.phase=='result'){
+  var r=S.res;
+  h+='<div class="result"><h2 class="head">Batch cleared!</h2><div class="stars">'+stars(r.stars)+'</div>'
+   +'<div>Pattern <b class="code">'+esc(S.pattern)+'</b> · '+r.chars+' characters (par '+ls.par+')'+(r.timeMs!=null?' · '+(r.timeMs/1000).toFixed(1)+'s':'')+'</div>'
+   +(r.unlock?'<div class="unlock">New key unlocked: <b class="code">'+r.unlock+'</b> ('+L.explain[r.unlock]+')</div>':'')
+   +'<div class="bub" style="text-align:left"><img src="'+PORT+'"><span>'+(guided?'The AI sent through 5 fewer bad numbers today.':'Another clean batch filed.')+'</span></div>'
+   +'<button class="btn" onclick="nextLesson()">'+(S.i<L.lessons.length-1?'Next batch':'Finish level')+'</button></div>';
+  lv.innerHTML=h;return;}
+
+ // play
+ h+='<div class="patbar"><span class="p">'+esc(S.pattern)+'</span><span class="c '+(A.ok?'ok':'')+'">'+(soft?'Goal: '+A.T.length+' whole numbers':(A.empty?'0':A.N)+' of '+A.T.length+' found'+(A.extra?' · '+A.extra+' extra':''))+'</span></div>';
+ if(A.error)h+='<div class="err">'+A.error+'</div>';
+ if((guided||S.hint)&&S.pattern)h+='<div class="chips">'+chipsFor(S.pattern)+'</div>';
+ if(!guided){h+='<div style="display:flex;justify-content:space-between;align-items:center"><span class="goal">Par: '+ls.par+' characters</span>'
+   +'<button class="btn alt small" onclick="S.hint=true;render()">'+(S.hint?'Hint on':'Hint')+'</button></div>';}
+ if(S.hint&&!guided&&!S.pattern)h+='<div class="chips"><div class="chip"><b>\\d</b>'+L.explain['\\d']+'</div><div class="chip"><b>+</b>'+L.explain['+']+'</div></div>';
+ h+='<div class="tray">';
+ stp.keys.forEach(function(k){var isNew=guided&&S.step==1&&k=='+'&&!S.slid;h+='<button class="key'+(isNew?' new':'')+'" onclick="press(\''+(k=='\\'?'\\\\':k)+'\')">'+k+'</button>';});
+ h+='<button class="key util" onclick="press(\'BS\')">⌫</button><button class="key util" onclick="press(\'CLR\')">Clear</button></div>';
+ lv.innerHTML=h;S.slid=true;}
+
+function introNext(){S.intro++;if(S.intro>=L.dispatcher.intro.length){S.phase='play';S.intro=0;}render();}
+function explainNext(){S.step=1;S.phase='play';S.slid=false;render();}
+function press(k){
+ if(S.phase!='play')return;var stp=cur().step;
+ if(k=='BS')S.pattern=S.pattern.slice(0,-1);else if(k=='CLR')S.pattern='';
+ else if(stp.keys.indexOf(k)>=0&&S.pattern.length<16){S.pattern+=k;if(S.t0==null)S.t0=Date.now();}
+ render();check();}
+function check(){
+ if(!S.A||!S.A.ok)return;
+ var c=cur(),ls=c.ls,guided=ls.kind=='guided';
+ if(guided&&S.step==0){S.phase='explain';setTimeout(render,350);return;}
+ var chars=S.pattern.length,timeMs=guided?null:(S.t0!=null?Date.now()-S.t0:null);
+ var n=1+((guided||!S.hint)?1:0)+(chars<=ls.par?1:0);
+ var r={chars:chars,timeMs:timeMs,stars:n,unlock:c.step.unlocks||null};S.res=r;
+ var old=P.records[ls.id];
+ if(!old)P.records[ls.id]={chars:chars,timeMs:timeMs,stars:n,pattern:S.pattern,at:new Date().toISOString()};
+ else{if(chars<old.chars){old.chars=chars;old.pattern=S.pattern;}if(timeMs!=null&&(old.timeMs==null||timeMs<old.timeMs))old.timeMs=timeMs;if(n>old.stars)old.stars=n;}
+ P.done[ls.id]=true;saveP();
+ setTimeout(function(){S.phase='result';render();},450);}
+function nextLesson(){if(S.i<L.lessons.length-1)startLesson(S.i+1);else{S.phase='levelcomplete';render();}}
+document.addEventListener('keydown',function(e){if(!S||lv.classList.contains('hidden'))return;
+ if(e.key=='Backspace')press('BS');else if(e.key.length==1)press(e.key);});
+</script></body></html>
