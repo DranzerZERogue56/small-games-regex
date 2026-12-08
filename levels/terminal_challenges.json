@@ -1,0 +1,31 @@
+[
+  {
+    "id": "t1_numbers",
+    "title": "Find every number",
+    "prompt": "Mark every whole number. Any pattern that does it is correct.",
+    "text": "ORDER 4821\n2 x TEA     6.50\nTABLE 12",
+    "cases": [
+      { "type": "find_all", "label": "Receipt", "text": "ORDER 4821\n2 x TEA     6.50\nTABLE 12", "reference": "\\d+" },
+      { "type": "find_all", "label": "Hidden: other text", "hidden": true, "text": "Room 7, floor 12, code 0042", "reference": "\\d+" }
+    ]
+  },
+  {
+    "id": "t2_zip",
+    "title": "Accept only 5-digit zip codes",
+    "prompt": "Accept a full zip code and reject everything else.",
+    "text": "12345\n1234\n123456\n12a45",
+    "cases": [
+      { "type": "validate", "label": "Zip codes", "accept": ["12345", "90210", "00501"], "reject": ["1234", "123456", "12a45", ""] },
+      { "type": "validate", "label": "Hidden: edge cases", "hidden": true, "accept": ["99999"], "reject": [" 12345", "12345 ", "1234a", "abcde"] }
+    ]
+  },
+  {
+    "id": "t3_years",
+    "title": "Pull out the years",
+    "prompt": "Capture the year from each date with a group.",
+    "text": "2026-12-07 and 2027-01-02",
+    "cases": [
+      { "type": "extract", "label": "Years", "text": "2026-12-07 and 2027-01-02", "group": 1, "expected": ["2026", "2027"] }
+    ]
+  }
+]

@@ -4,9 +4,9 @@
 # Format: key: value. Lists are JSON-style, and version numbers must be quoted.
 
 language: godot              # which pipeline this repo uses; also named in .github/workflows/ci.yml
-versions: ["4.7.2-stable"]   # Godot release names to test with
+versions: ["4.3-stable"]   # Godot release names to test with (matches the editor used for development)
 lint_command: ""             # auto: gdlint when the repo has .gd files
-test_command: ""             # no default: set it for GUT or gdUnit4, e.g. "$GODOT --headless -s addons/gut/gut_cmdln.gd"
+test_command: '"$GODOT" --headless --path . --import && "$GODOT" --headless --path . -s tests/run_tests.gd && timeout 120 "$GODOT" --headless --path . tests/terminal_flow.tscn'
 build_command: ""            # auto: open the project headless and import it (catches broken scenes and scripts)
 audit: true                  # dependency audit (OSV-Scanner); false turns it off
 secrets_scan: true           # scan tracked files for keys and tokens
